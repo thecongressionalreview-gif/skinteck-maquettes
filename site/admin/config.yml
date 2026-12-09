@@ -195,6 +195,7 @@ collections:
               - { name: url, widget: hidden }
               - { label: "Sur-titre", name: kicker, widget: string, required: false }
               - { label: "Titre de la page (H1)", name: h1, widget: string }
+              - { label: "Nom court (liens entre pages)", name: nomCourt, widget: string, required: false, hint: "Par défaut : le titre sans « à Marseille »" }
               - { label: "Introduction", name: lead, widget: text }
               - { label: "Texte du bouton principal", name: cta, widget: string, required: false, hint: "Par défaut : Réserver" }
               - { label: "Titre du bloc « cartes »", name: cardsTitle, widget: string, required: false }
@@ -271,6 +272,10 @@ collections:
               - { label: "Bouton de l’encart", name: encartBouton, widget: string }
               - { label: "Lien de l’encart", name: encartLien, widget: string }
               - { label: "Titre « À lire aussi »", name: aLireAussi, widget: string }
+              - { label: "Titre du bloc « soin cité » (un soin)", name: soinsTitre, widget: string }
+              - { label: "Titre du bloc « soins cités » (plusieurs)", name: soinsTitrePluriel, widget: string }
+              - { label: "Bouton Réserver du bloc", name: soinsReserver, widget: string }
+              - { label: "Lien « Découvrir le soin »", name: soinsDecouvrir, widget: string }
           - label: "Pages soins : textes communs"
             name: soins
             widget: object
@@ -283,6 +288,7 @@ collections:
               - { label: "Titre de la FAQ", name: faqTitre, widget: string }
               - { label: "Sur-titre du bloc réservation", name: reserverSurTitre, widget: string }
               - { label: "Texte du bloc réservation", name: reserverTexte, widget: text }
+              - { label: "Titre « Soins proches »", name: prochesTitre, widget: string }
               - { label: "Titre « Pour aller plus loin »", name: plusLoin, widget: string }
           - label: "Page de remerciement"
             name: merci
