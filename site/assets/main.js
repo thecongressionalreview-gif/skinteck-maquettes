@@ -72,9 +72,9 @@
       });
       img.style.opacity = 0;
       const next = new Image();
-      const swap = () => { img.src = next.src; img.alt = d.alt; img.style.opacity = 1; };
+      const swap = () => { img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src = next.src; img.alt = d.alt; img.style.opacity = 1; };
       next.onload = swap; next.onerror = swap;
-      next.src = `/skinteck-maquettes/site/assets/img/${d.img}.webp`;
+      next.src = `/skinteck-maquettes/site/assets/img/${d.img}-800.webp`;
       ['tag', 'name', 'text', 'adv', 'proto', 'price'].forEach((k) => { f(k).textContent = d[k]; });
       const cta = f('cta');
       cta.href = d.href;
@@ -152,6 +152,8 @@
   /* Video plays only while visible */
   const vid = $('video[data-autoplay]');
   if (vid) {
+    /* Poster loaded only when the video gets close (keeps it out of the first load) */
+    if (vid.dataset.poster) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { vid.poster = vid.dataset.poster; o.disconnect(); } }, { rootMargin: '600px 0px' }).observe(vid);
     if (reduced) vid.controls = true;
     else new IntersectionObserver(([e]) => {
       if (e.isIntersecting) vid.play().catch(() => { vid.controls = true; });

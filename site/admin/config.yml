@@ -114,10 +114,72 @@ collections:
 
   - name: pages
     label: "Textes des pages"
+    description: "Tout le contenu éditorial du site. Les adresses des pages, la réservation Planity, les prix et le suivi d’audience ne se modifient pas ici."
     editor: { preview: false }
     files:
+      - name: accueil
+        label: "Accueil"
+        file: content/textes-accueil.json
+        fields: &textesMaquette
+          - { name: _note, widget: hidden, required: false }
+          - label: "Sections de la page"
+            name: sections
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            collapsed: true
+            summary: "{{fields.titre}}"
+            fields:
+              - { name: titre, widget: hidden }
+              - label: "Textes"
+                name: textes
+                widget: list
+                allow_add: false
+                allow_remove: false
+                allow_reorder: false
+                collapsed: true
+                summary: "{{fields.type}} · {{fields.texte}}"
+                fields:
+                  - { name: id, widget: hidden }
+                  - { name: type, widget: hidden }
+                  - { name: g, widget: hidden, required: false }
+                  - label: "Texte"
+                    name: texte
+                    widget: text
+                    hint: "Mise en forme possible : **mot en gras**, ~~texte barré~~, retour à la ligne avec Entrée. Les éléments entre < > éventuels sont à laisser tels quels."
+      - name: diagnostic
+        label: "Page Diagnostic"
+        file: content/textes-diagnostic.json
+        fields: *textesMaquette
+      - name: cabinet
+        label: "Page Le cabinet (dont l’équipe)"
+        file: content/textes-cabinet.json
+        fields: *textesMaquette
+      - name: besoins
+        label: "Accueil : panneaux « Votre besoin »"
+        file: content/textes-besoins.json
+        fields:
+          - { name: _note, widget: hidden, required: false }
+          - label: "Besoins"
+            name: besoins
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            collapsed: true
+            summary: "{{fields.puce}}"
+            fields:
+              - { name: cle, widget: hidden }
+              - { name: puce, widget: hidden }
+              - { label: "Sur-titre", name: tag, widget: string }
+              - { label: "Titre", name: name, widget: string }
+              - { label: "Texte", name: text, widget: text }
+              - { label: "« Ce qui change ici »", name: adv, widget: text }
+              - { label: "« La solution »", name: proto, widget: string }
+              - { label: "Texte du lien", name: cta, widget: string }
       - name: soins
-        label: "Pages soins : titres et introductions"
+        label: "Pages soins"
         file: content/textes-soins.json
         fields:
           - { name: _note, widget: hidden, required: false }
@@ -132,8 +194,23 @@ collections:
             fields:
               - { name: url, widget: hidden }
               - { label: "Sur-titre", name: kicker, widget: string, required: false }
-              - { label: "Titre de la page", name: h1, widget: string }
+              - { label: "Titre de la page (H1)", name: h1, widget: string }
               - { label: "Introduction", name: lead, widget: text }
+              - { label: "Texte du bouton principal", name: cta, widget: string, required: false, hint: "Par défaut : Réserver" }
+              - { label: "Titre du bloc « cartes »", name: cardsTitle, widget: string, required: false }
+              - label: "Cartes"
+                name: cards
+                widget: list
+                required: false
+                allow_add: false
+                allow_remove: false
+                allow_reorder: false
+                summary: "{{fields.titre}}"
+                fields:
+                  - { label: "Titre", name: titre, widget: string }
+                  - { label: "Texte", name: texte, widget: text }
+                  - { name: lien, widget: hidden }
+                  - { name: image, widget: hidden }
               - { label: "Titre du bloc « Pour qui ? »", name: pointsTitle, widget: string, required: false }
               - label: "Points du bloc « Pour qui ? »"
                 name: points
@@ -143,3 +220,111 @@ collections:
                 fields:
                   - { label: "Titre", name: titre, widget: string }
                   - { label: "Texte", name: texte, widget: string }
+              - label: "Sections de texte"
+                name: sections
+                widget: list
+                required: false
+                collapsed: true
+                summary: "{{fields.titre}}"
+                fields:
+                  - { label: "Titre de la section", name: titre, widget: string, required: false }
+                  - label: "Texte"
+                    name: texte
+                    widget: markdown
+                    buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list]
+              - { label: "Titre du bloc tarifs", name: tarifTitle, widget: string, required: false, hint: "Les prix eux-mêmes se modifient dans Tarifs." }
+              - label: "Questions fréquentes (FAQ)"
+                name: faq
+                widget: list
+                required: false
+                collapsed: true
+                summary: "{{fields.question}}"
+                fields:
+                  - { label: "Question", name: question, widget: string }
+                  - label: "Réponse"
+                    name: reponse
+                    widget: markdown
+                    buttons: [bold, italic, link, bulleted-list, numbered-list]
+              - { label: "Titre du bloc réservation", name: bookTitle, widget: string, required: false }
+      - name: autres
+        label: "Autres pages et textes communs"
+        file: content/textes-pages.json
+        fields:
+          - { name: _note, widget: hidden, required: false }
+          - label: "Page Contact"
+            name: contact
+            widget: object
+            collapsed: true
+            fields: &entete
+              - { label: "Sur-titre", name: kicker, widget: string }
+              - { label: "Titre (H1)", name: h1, widget: string }
+              - { label: "Introduction", name: lead, widget: text }
+          - { label: "Page Prendre rendez-vous", name: rendezvous, widget: object, collapsed: true, fields: *entete }
+          - { label: "Page Journal", name: journal, widget: object, collapsed: true, fields: *entete }
+          - label: "Articles du journal : encart et suggestions"
+            name: article
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Titre de l’encart", name: encartTitre, widget: string }
+              - { label: "Texte de l’encart", name: encartTexte, widget: text }
+              - { label: "Bouton de l’encart", name: encartBouton, widget: string }
+              - { label: "Lien de l’encart", name: encartLien, widget: string }
+              - { label: "Titre « À lire aussi »", name: aLireAussi, widget: string }
+          - label: "Pages soins : textes communs"
+            name: soins
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Lien sous le titre", name: lienDiagnostic, widget: string }
+              - { label: "Sur-titre du bloc tarifs", name: tarifsSurTitre, widget: string }
+              - { label: "Note sous les tarifs", name: tarifsNote, widget: text }
+              - { label: "Sur-titre de la FAQ", name: faqSurTitre, widget: string }
+              - { label: "Titre de la FAQ", name: faqTitre, widget: string }
+              - { label: "Sur-titre du bloc réservation", name: reserverSurTitre, widget: string }
+              - { label: "Texte du bloc réservation", name: reserverTexte, widget: text }
+              - { label: "Titre « Pour aller plus loin »", name: plusLoin, widget: string }
+          - label: "Page de remerciement"
+            name: merci
+            widget: object
+            collapsed: true
+            fields: &court
+              - { label: "Titre (H1)", name: h1, widget: string }
+              - { label: "Texte", name: lead, widget: text }
+          - { label: "Page introuvable (erreur 404)", name: introuvable, widget: object, collapsed: true, fields: *court }
+          - label: "Bandeau « Réserver » en bas de l’écran (mobile)"
+            name: bandeau
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Titre", name: titre, widget: string }
+              - { label: "Texte", name: texte, widget: string }
+              - { label: "Bouton", name: bouton, widget: string }
+          - label: "Pied de page"
+            name: pied
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Note", name: note, widget: text }
+
+  - name: avis
+    label: "Avis Google"
+    description: "La note et les extraits d’avis affichés près des boutons Réserver. Mettez à jour le nombre d’avis de temps en temps."
+    editor: { preview: false }
+    files:
+      - name: avis
+        label: "Avis Google affichés sur le site"
+        file: content/avis.json
+        fields:
+          - { name: _note, widget: hidden, required: false }
+          - { label: "Note Google", name: note, widget: string, hint: "Exemple : 5,0" }
+          - { label: "Nombre d’avis", name: nombre, widget: number, value_type: int }
+          - { label: "Lien vers les avis Google", name: lien, widget: string }
+          - label: "Extraits d’avis (3 conseillés)"
+            name: citations
+            widget: list
+            summary: "{{fields.auteur}}"
+            fields:
+              - { label: "Extrait (copié fidèlement d’un avis publié)", name: texte, widget: text }
+              - { label: "Auteur (prénom + initiale)", name: auteur, widget: string }
+              - { label: "Soin ou précision", name: soin, widget: string, required: false }

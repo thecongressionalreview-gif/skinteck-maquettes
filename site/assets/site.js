@@ -32,9 +32,10 @@
     gtag('js', new Date());
     if (T.ga4) gtag('config', T.ga4);
     if (T.googleAds) gtag('config', T.googleAds);
-    const s = document.createElement('script'); s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + (T.ga4 || T.googleAds);
-    document.head.appendChild(s);
+    // Tag script loaded once the page has finished loading, so it never competes with the main image.
+    // Every gtag() call made before is queued in dataLayer and replayed in order (consent included).
+    const tag = () => { const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + (T.ga4 || T.googleAds); document.head.appendChild(s); };
+    if (document.readyState === 'complete') tag(); else addEventListener('load', tag, { once: true });
   }
   const loadPixel = () => {
     if (!T.enabled || !T.metaPixel || window.fbq) return;
