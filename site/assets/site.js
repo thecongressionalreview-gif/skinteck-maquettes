@@ -26,7 +26,13 @@
   /* 2. Consent + tags (Google Consent Mode v2: nothing stored before consent) */
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
-  const live = T.enabled && (T.ga4 || T.googleAds);
+  /* Ne pas compter ses propres visites (Vincent, équipe) : ouvrir une fois ?sk_ignore=1 sur chaque appareil,
+     ?sk_ignore=0 pour réactiver. Rien n’est envoyé à Google ni à Meta depuis ce navigateur.
+     ?sk_debug=1 (réservation test) passe outre, pour que le test soit bien mesuré. */
+  if (qs.get("sk_ignore") === "1") store.set("sk_ignore", "1");
+  if (qs.get("sk_ignore") === "0") { try { localStorage.removeItem("sk_ignore"); } catch (e) {} }
+  const IGNORED = store.get("sk_ignore") === "1" && !qs.has("sk_debug");
+  const live = T.enabled && (T.ga4 || T.googleAds) && !IGNORED;
   if (live) {
     gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500 });
     gtag('js', new Date());
@@ -38,7 +44,7 @@
     if (document.readyState === 'complete') tag(); else addEventListener('load', tag, { once: true });
   }
   const loadPixel = () => {
-    if (!T.enabled || !T.metaPixel || window.fbq) return;
+    if (!T.enabled || IGNORED || !T.metaPixel || window.fbq) return;
     /* Meta pixel base code */
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', T.metaPixel); fbq('track', 'PageView');
@@ -47,6 +53,14 @@
     if (live) gtag('consent', 'update', { ad_storage: yes ? 'granted' : 'denied', analytics_storage: yes ? 'granted' : 'denied', ad_user_data: yes ? 'granted' : 'denied', ad_personalization: yes ? 'granted' : 'denied' });
     if (yes) loadPixel();
   };
+  if (store.get("sk_ignore") === "1") {
+    const m = document.createElement("a");
+    m.href = location.pathname + "?sk_ignore=0"; m.className = "sk-ignore";
+    m.textContent = IGNORED ? "Visites non comptées sur cet appareil · réactiver" : "Mode test : visite comptée (sk_debug)";
+    m.style.cssText = "position:fixed;z-index:98;left:10px;bottom:10px;background:#1d1d1f;color:#fff;padding:5px 10px;border-radius:99px;font:12px/1.3 system-ui;text-decoration:none;opacity:.8";
+    addEventListener("DOMContentLoaded", () => document.body.appendChild(m));
+    if (document.body) document.body.appendChild(m);
+  }
   const box = document.querySelector('.consent');
   const choice = store.get('sk_consent');
   if (choice) apply(choice === 'yes');
@@ -70,7 +84,9 @@
     if (h.startsWith('tel:')) event('click_phone');
     else if (h.includes('wa.me')) event('click_whatsapp');
     else if (h.includes('planity.com')) event('click_planity');
-    else if (h.includes('prendre-rendez-vous')) event('click_booking', { soin: a.dataset.soin || '' });
+    else if (h.includes('prendre-rendez-vous')) event('click_booking', { soin: a.dataset.soin || '', cible: 'page_rdv' });
+    // boutons « Réserver » qui descendent au module de réservation de la page (pages soins, accueil, fin d’article)
+    else if (/#reserver$/.test(h)) event('click_booking', { soin: a.dataset.soin || '', cible: 'module' });
   });
 
   /* 4. Planity white-label module, loaded only where a .book container exists.
